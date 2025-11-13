@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: fineract-worker
+  labels:
+    app: fineract-worker
+    environment: k8s
+    project: fineract-provider
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: fineract-worker
+  template:
+    metadata:
+      labels:
+        app: fineract-worker
+      name: fineract-worker
+    spec:
+      containers:
+        - name: fineract-worker
+          image:  localhost:505/fineract-core:latest
+          imagePullPolicy: Always
+          args:
+            - "-Xms4096m"
+            - "-Xmx14336m"
+            - "-Ddebug"
+            - "-Duser.timezone=Asia/Dhaka"
+            - "-jar"
+            - "fineract.jar"
+
+          ports:
+            - containerPort: 8443
+
+          envFrom:
+            - configMapRef:
+                name: fineract-worker-configmap
+          resources:
+            limits:
+              cpu: 3
+              memory: 6Gi
+            requests:
+              cpu: 1
+              memory: 2Gi
+      restartPolicy: Always
+
